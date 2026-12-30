@@ -1,0 +1,5 @@
+numpy
+pandas>=2.2
+scikit-learn>=1.4
+minisom==2.3.5
+threadpoolctl

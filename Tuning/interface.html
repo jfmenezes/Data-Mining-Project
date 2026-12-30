@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ACDC • Segment lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f4;color:#172f2d;font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}header{background:#103d35;color:white}header>div,main{max-width:1510px;margin:auto;padding:0 3%}header>div,.row{display:flex;align-items:center;justify-content:space-between;gap:14px}header>div{height:64px}header b{font-size:21px;letter-spacing:-.7px}header small{color:#d2e8de}header span{font-size:14px;padding-left:16px;margin-left:14px;border-left:1px solid #609085}i{display:inline-block;width:10px;height:10px;background:var(--ink,#f3c242);border-radius:50%;margin-right:7px}h1,h2,p{margin:0}h1{font-size:29px;letter-spacing:-1px}h2{font-size:17px;letter-spacing:-.4px}small,.hint,summary{font-size:12px;color:#57706a}button,select,input{font:inherit;color:inherit}button,select,summary{cursor:pointer}button,select,input[type=number]{background:white;padding:8px 11px;border:1px solid #d5dfda;border-radius:8px}button:hover,select:hover{border-color:#008057}button{font-weight:600;font-size:13px}.green{background:#007451;color:white;border:1px solid #007451}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #e6ad23}main{padding-bottom:30px}.head{margin:20px 0 15px}.head p{color:#57706a}.grid{display:grid;grid-template-columns:235px minmax(0,1fr);gap:16px}.box{background:white;border:1px solid #dae4de;border-radius:15px;padding:17px 19px;min-width:0}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.stats .box{padding:12px 17px}.stats b{font-size:25px;display:block;letter-spacing:-.8px}.stats small,.eyebrow{font-weight:600;font-size:11px;letter-spacing:1px;text-transform:uppercase}.stats span{font-size:12px;color:#55756e}.plots{display:grid;grid-template-columns:1.04fr 1fr;gap:14px;margin-top:14px}.map{width:100%;height:265px;display:block;margin:6px 0}.scroll{max-height:318px;overflow:auto;margin-top:10px}label{display:block;font-weight:600;font-size:13px}aside label{margin:16px 0 6px}select{width:100%}select:disabled{opacity:.7;cursor:default}input[type=range]{accent-color:#008057;width:100%;margin:12px 0}.tag{border-radius:6px;background:#e4f4ec;padding:4px 8px;font-size:12px;color:#006344;font-weight:600}.note{border-top:1px solid #e4ebe7;padding-top:13px;margin-top:17px;font-size:13px;color:#4f6862}table{width:100%;border-collapse:collapse;font-size:13px;text-align:right;white-space:nowrap}th{font-size:11px;font-weight:600;color:#57706a;position:sticky;top:0;background:white;z-index:1}td,th{padding:8px 6px}td{border-top:1px solid #edf1ef}th:first-child,td:first-child{text-align:left}tr[aria-selected=true]{background:#e8f4ee}tbody tr{cursor:pointer}tbody tr:hover{background:#f1f6ef}td button{background:none;border:none;padding:0}td div{height:4px;margin-top:4px;background:#ecf0ee;border-radius:3px;overflow:hidden}td div span{height:100%;display:block;background:var(--ink)}.scenario{margin-top:16px}.biz{display:grid;grid-template-columns:1fr 1.15fr;gap:22px;margin-top:12px}.inputs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}input[type=number]{width:100%;margin-top:5px}.outputs{background:#103d35;color:white;display:grid;grid-template-columns:1fr 1fr 1.2fr;align-items:center;border-radius:11px;padding:13px 18px;gap:9px}.outputs small{color:#d8ebe3}.outputs b{display:block;font-size:21px;letter-spacing:-.4px}.outputs div:last-child b{color:#ffd467}.compare{background:#fcf7e7;padding:12px 16px;margin-top:12px;border-radius:10px}.compare button{float:right;padding:1px 6px}.hide,[hidden]{display:none!important}details{margin-top:12px}summary{font-weight:600}details p{max-width:1000px;margin:9px 0}.foot{margin-top:10px;color:#526b65;font-size:12px}#target{width:auto;max-width:55%}#message{font-size:12px;color:#8b5200;margin-top:6px}#tip{position:fixed;pointer-events:none;background:#103d35;color:white;padding:8px;border-radius:6px;font-size:12px;z-index:6}
+@media(max-width:1150px){.grid{grid-template-columns:200px minmax(0,1fr)}.plots{grid-template-columns:1fr 1.1fr}.box,.stats .box{padding:12px}.biz{grid-template-columns:1fr}.stats span{font-size:11px}}@media(max-width:950px){.grid,.plots{grid-template-columns:1fr}aside{display:grid;grid-template-columns:1fr 1fr;gap:10px}aside h2,.note{grid-column:1/-1}aside label{margin-top:1px}}@media(max-width:650px){.stats,.inputs{grid-template-columns:1fr 1fr}.head,.scenario>.row{align-items:flex-start;flex-direction:column}#target{max-width:100%}header small{display:none}.outputs{grid-template-columns:1fr 1fr}.map{height:240px}h1{font-size:23px}.row{gap:7px}}
+</style>
+<header><div><div><b><i></i>ACDC</b><span>Segment lab</span></div><small>GROUP 34 &nbsp; / &nbsp; NOVA IMS &nbsp; · &nbsp; DATA MINING</small></div></header>
+<main>
+<div class="row head"><div><h1>Customer segmentation</h1><p>15,153 memberships · Five inputs · Six recommended segments</p></div><div class="row"><button id="reset">Reset to notebook</button><button id="pin" class="green">Pin comparison</button></div></div>
+<div class="grid">
+<aside class="box">
+<h2>Model settings</h2>
+<div><label for="method">Clustering method</label><select id="method"></select></div>
+<div><label for="metric">Distance</label><select id="metric"></select></div>
+<div id="kbox"><div class="row"><label for="k">Clusters · K</label><b class="tag" id="kv">6</b></div><input id="k" type="range" min="3" max="8" value="6"><div class="row hint"><span>3</span><span>8</span></div></div>
+<div id="density" hidden><label for="eps">Radius · ε</label><select id="eps"></select><label for="minimum">Minimum samples</label><select id="minimum"><option>10</option><option selected>20</option><option>40</option></select></div>
+<p class="note" id="modelnote"></p>
+<div class="note"><b>Notebook reference</b><br>K-means · Euclidean · K = 6<br><span class="hint">Score changes use this reference.</span></div>
+</aside>
+<section>
+<div class="stats" id="stats" aria-live="polite"></div>
+<div class="plots">
+<article class="box"><div class="row"><h2>Cluster map</h2><span class="tag" id="pc"></span></div><canvas class="map" id="plot" aria-label="Fixed PCA projection colored by cluster"></canvas><div class="row hint"><span>5,000 fixed points · PCA</span><button id="focus">Isolate target</button></div></article>
+<article class="box"><div class="row"><h2>Segment profiles</h2><small id="count"></small></div><p class="hint">Select a row to target a campaign. Value, usage and tenure are medians.</p>
+<div class="scroll"><table><thead><tr><th>Segment</th><th>Members</th><th>Active</th><th>€/mo</th><th>Usage</th><th title="Tenure in months">Months</th></tr></thead><tbody id="profiles"></tbody></table></div><p id="selection" class="hint" aria-live="polite"></p><p id="message"></p></article>
+</div></section></div>
+<section class="box scenario">
+<div class="row"><h2>Retention impact calculator</h2><select aria-label="Campaign audience" id="target"></select></div>
+<div class="biz"><div class="inputs">
+<label>Uplift (pp)<input id="lift" type="number" min="0" max="100" step="0.5" value="4"></label>
+<label>Months<input id="months" type="number" min="1" max="36" value="3"></label>
+<label>Margin (%)<input id="margin" type="number" min="0" max="100" value="60"></label>
+<label>€/contact<input id="cost" type="number" min="0" max="1000" step="0.5" value="8"></label></div>
+<div class="outputs" id="impact" aria-live="polite"></div></div>
+<div id="detail" class="foot"></div><div class="compare" id="compare" hidden></div>
+<details><summary>Assumptions, formulas and data coverage</summary>
+<p>Illustrative scenario using members active at extraction on 1 January 2024 with positive observed monthly value. Missing and zero values are excluded from campaign estimates. Each eligible member is contacted once. Refresh eligibility and permissions before any outreach.</p>
+<p>Net contribution = sum of eligible monthly values capped at the 99th percentile × assumed incremental retention in percentage points / 100 × extra months × contribution margin / 100 − contact cost × eligible members. This assumes a uniform uplift and no other costs. No treatment effect was estimated. Pinning freezes the current assumptions and audience. Choose a consistent targeting rule across models.</p>
+</details>
+</section>
+<details class="box"><summary>How the models and scores work</summary>
+<p>Every control selects a fitted configuration from a local grid of 72 experiments. All use the same cleaned data. The reference fits six clusters directly on standardized add-on count, monthly value, value per visit, usage rate and tenure. Direct K-means, DBSCAN and the self-organizing map use these five inputs. The two financial ratios use log(1 + x). The fixed PCA view is for display only.</p>
+<p>Hierarchy follows the notebook’s alternative merge using 16 centroids from four value and four behavioral groups, with relative recency included in the behavioral fit and centroid distances. The map and all displayed scores use the five final inputs for a common comparison. Direct K-means and DBSCAN use member rows. The self-organizing map uses 64 units and assigns each member to its nearest unit. The project checks require at least 5% of memberships per group and an exact group of 1,693 records with zero modeled monthly value. Each solution is numbered independently by median monthly value. Only the reference uses the report’s names. A manually selected row resets to the highest monthly median after a model change.</p>
+<p>R² measures the fraction of total squared Euclidean variation explained. Silhouette uses fixed Euclidean distances on the 5,000 plotted observations for consistent evaluation, even when fitting with Manhattan distance. Higher scores indicate better separation. DBSCAN excludes noise from both scores and targeting. Check coverage before comparing. A dash indicates missing observations or an undefined score. Usage and financial medians use validated observations before imputation.</p>
+</details>
+</main><div id="tip" hidden></div>
+<script>
+const data=/*RESULTS*/null;
+const $=id=>document.getElementById(id), val=id=>$(id).value;
+const n=x=>Math.round(x).toLocaleString('en-US'), eur=x=>x==null?'—':(x<0?'−':'')+'€'+n(Math.abs(x)), pct=x=>x==null?'—':(100*x).toFixed(1)+'%';
+const palette=['#517ca4','#008162','#dc824a','#8e5c9d','#d5a110','#279fb3','#b8486e','#596649','#5556bb'];
+const color=i=>palette[i]||'#a6b0ae',base=data.runs.find(r=>r.method===data.reference.method&&r.metric===data.reference.metric&&r.param===data.reference.param);
+let run=base,isolated=false,pin=null,scenario,coords=[];
+function options(id,values,selected){
+ $(id).replaceChildren(...values.map(v=>new Option(v,v,false,v===selected)));
+}
+options('method',[...new Set([base.method,...data.runs.map(r=>r.method)])],base.method);
+$('k').value=base.param;
+const db=()=>val('method')==='DBSCAN';
+const name=(i)=>run===base?data.names[i]:'Segment '+(i+1);
+const title=r=>r.method+' · '+r.metric+' · '+(r.minimum?'ε '+r.param+' / min '+r.minimum:'K '+r.param);
+function configure(){
+ const choices=[...new Set(data.runs.filter(r=>r.method===val('method')).map(r=>r.metric))];
+ options('metric',choices,choices.includes(val('metric'))?val('metric'):'Euclidean');
+ $('metric').disabled=choices.length===1;
+ $('kbox').hidden=db();$('density').hidden=!db();
+ if(db()){
+ const radii=[...new Set(data.runs.filter(r=>r.method==='DBSCAN'&&r.metric===val('metric')).map(r=>r.param))];
+ options('eps',radii,radii[1]);
+ }
+ update();
+}
+function update(){
+ const m=val('method');
+ run=data.runs.find(r=>r.method===m&&r.metric===val('metric')&&r.param===Number(val(db()?'eps':'k'))&&(!db()||r.minimum===+val('minimum')));
+ $('kv').textContent=val('k');
+ $('modelnote').textContent=({'Ward':'Ward merges 16 centroids including recency. Scores use the five final inputs.',
+ 'K-means':'Five inputs · add-ons, monthly value, value per visit, usage and tenure. Compare K = 5 and 6 to see how higher-value accounts split.',
+ 'SOM + K-means':'An 8 × 8 self-organizing map learns customer patterns. K-means groups the 64 units.',
+ 'DBSCAN':'Radius and minimum neighbors determine the groups. Gray points are noise and are excluded from scores and targeting.'})[m]||
+ 'Merge the 16 centroids using the '+({Average:'average',Single:'shortest',Complete:'longest'})[m]+' distance between groups. Centroids include recency. Scores use five inputs.';
+ const score=x=>x==null?'—':x.toFixed(3);
+ const delta=(x,y)=>x==null?'Unavailable':Math.abs(x-y)<.0005?'Same as reference':((x>y?'+':'')+(x-y).toFixed(3)+' vs reference');
+ const smallest=r=>Math.min(...r.groups.map(g=>g.n));
+ $('stats').innerHTML=[['Silhouette',score(run.sil),delta(run.sil,base.sil)],['Variance · R²',score(run.r2),delta(run.r2,base.r2)],['Smallest group',pct(smallest(run)/data.n),n(smallest(run))+' members'],['Coverage',pct(1-run.noise/data.n),n(run.noise)+' noise points']].map(([label,v,h])=>'<div class="box"><small>'+label+'</small><b>'+v+'</b><span>'+h+'</span></div>').join('');
+ $('pc').textContent=data.variance.reduce((a,b)=>a+b).toFixed(1)+'% variance';
+ $('count').textContent=run.groups.length+' groups';
+ $('profiles').innerHTML=run.groups.map((g,i)=>'<tr style="--ink:'+color(i)+'"><td><button title="'+name(i)+'"><i></i>S'+(i+1)+'</button></td><td>'+n(g.n)+'<div><span style="width:'+100*g.n/data.n+'%"></span></div></td><td>'+n(g.active)+'</td><td>'+eur(g.monthly)+'</td><td>'+pct(g.usage)+'</td><td>'+(g.tenure==null?'—':(Math.round(g.tenure*10)/10).toFixed(1))+'</td></tr>').join('');
+ const keep=val('target');
+ $('target').replaceChildren(new Option('All eligible members','all'),new Option('Highest monthly median','top'),...run.groups.map((g,i)=>new Option('S'+(i+1)+' · '+name(i),i)));
+ $('target').value=['all','top'].includes(keep)?keep:'top';
+ const warnings=[];
+ if(smallest(run)<data.n*.05) warnings.push('Smallest group below 5%.');
+ if(!run.separate) warnings.push('Zero monthly values do not form a separate group.');
+ $('message').textContent=warnings.join(' ')||'Both checks pass · Minimum 5% per group and separate zero-value group.';
+ $('message').style.color=warnings.length?'#8b5200':'#006344';
+ [...$('profiles').rows].forEach((row,i)=>row.onclick=()=>{$('target').value=i;target()});
+ target();
+}
+const selected=()=>val('target')==='top'?run.groups.findLastIndex(g=>g.monthly!=null):val('target')==='all'?-1:Number(val('target'));
+function target(){
+ const i=selected();
+ [...$('profiles').rows].forEach((r,j)=>r.setAttribute('aria-selected',i===j));
+ $('selection').textContent=i<0?'All assigned groups':(run===base?'S'+(i+1)+' · ':'')+name(i)+' · '+run.groups[i].addons.toFixed(2)+' add-ons on average';
+ if(i<0)isolated=false;
+ $('focus').disabled=i<0;
+ $('focus').textContent=isolated?'Show all':'Isolate target';
+ draw();impact();
+}
+function draw(){
+ const canvas=$('plot'),w=canvas.clientWidth,h=canvas.clientHeight,ctx=canvas.getContext('2d');
+ canvas.width=w*2;canvas.height=h*2;ctx.scale(2,2);
+ const axes=[0,1].map(j=>data.points.map(p=>p[j]));
+ const lo=axes.map(a=>Math.min(...a)),hi=axes.map(a=>Math.max(...a));
+ const scale=Math.min((w-52)/(hi[0]-lo[0]),(h-38)/(hi[1]-lo[1]));
+ ctx.strokeStyle='#e6ece9';ctx.lineWidth=1;
+ for(let a=0;a<6;a++){
+ const x=25+(w-35)*a/5,y=10+(h-35)*a/5;
+ ctx.beginPath();ctx.moveTo(x,10);ctx.lineTo(x,h-25);ctx.moveTo(25,y);ctx.lineTo(w-10,y);ctx.stroke();
+ }
+ ctx.fillStyle='#54726b';ctx.font='11px sans-serif';ctx.textAlign='center';
+ ctx.fillText('PC1 · '+data.variance[0]+'%',w/2,h-5);ctx.save();ctx.translate(11,h/2);ctx.rotate(-Math.PI/2);ctx.fillText('PC2 · '+data.variance[1]+'%',0,0);ctx.restore();
+ const sel=selected();
+ coords=data.points.map(([x,y],j)=>[w/2+8+(x-(hi[0]+lo[0])/2)*scale,h/2-8-(y-(hi[1]+lo[1])/2)*scale,run.labels[j]]);
+ for(const [x,y,i] of coords){
+ ctx.globalAlpha=isolated&&i!==sel ? .065 : i===sel ? .85 : .57;
+ ctx.fillStyle=color(i);ctx.beginPath();ctx.arc(x,y,2.1,0,Math.PI*2);ctx.fill();
+ }
+}
+$('plot').onmousemove=e=>{
+ let best=36,hit;
+ for(const [x,y,i] of coords){const d=(x-e.offsetX)**2+(y-e.offsetY)**2;if(d<best){best=d;hit=i}}
+ const t=$('tip');t.hidden=hit===undefined;
+ if(!t.hidden){t.textContent=hit<0?'DBSCAN noise':'S'+(hit+1)+' · '+name(hit);t.style.left=e.clientX+10+'px';t.style.top=e.clientY-32+'px'}
+};
+$('plot').onmouseleave=()=>$('tip').hidden=true;
+function impact(){
+ const sel=selected(), groups=sel<0?run.groups:[run.groups[sel]];
+ const sum=k=>groups.reduce((a,g)=>a+g[k],0);
+ const [lift,months,margin,cost]=['lift','months','margin','cost'].map(id=>Math.min(+$(id).max,Math.max(+$(id).min,+val(id))));
+ const eligible=sum('eligible'),spend=eligible*cost,amount=sum('basis')*months*margin/100,net=amount*lift/100-spend;
+ const label=sel<0?'All eligible':'S'+(sel+1)+' · '+name(sel);
+ $('impact').innerHTML=[['Eligible contacts',n(eligible)],['Campaign cost',eur(spend)],['Net contribution',eur(net)]].map(([k,v])=>'<div><small>'+k+'</small><b>'+v+'</b></div>').join('');
+ $('detail').textContent=label+' · '+n(sum('active')-eligible)+' active records excluded for zero or missing value. '+(amount?'Break-even uplift '+(100*spend/amount).toFixed(2)+' pp. ': 'No positive contribution basis. ')+'Illustrative assumptions only.';
+ scenario={title:title(run),label,eligible,net,assumptions:lift+' pp / '+months+' mo / '+margin+'% / €'+cost,sil:run.sil,r2:run.r2};
+ $('compare').hidden=!pin;
+ if(pin)$('compare').innerHTML='<button id="clear">Clear</button><b>Pinned · '+pin.title+'</b> &nbsp; '+pin.label+' · '+n(pin.eligible)+' contacts · '+eur(pin.net)+' net &nbsp; <b>Change '+eur(net-pin.net)+'</b><br><small>Silhouette '+(pin.sil==null?'—':pin.sil.toFixed(3))+' · R² '+(pin.r2==null?'—':pin.r2.toFixed(3))+' · '+pin.assumptions+'</small>';
+ if(pin)$('clear').onclick=()=>{pin=null;impact()};
+}
+$('method').onchange=$('metric').onchange=configure;
+$('k').oninput=$('eps').onchange=$('minimum').onchange=update;
+$('target').onchange=target;
+$('focus').onclick=()=>{isolated=!isolated;target()};
+$('pin').onclick=()=>{pin=scenario;impact()};
+['cost','lift','months','margin'].forEach(id=>{
+ const el=$(id);el.oninput=()=>{if(+el.value>+el.max)el.value=el.max;if(+el.value<0)el.value=el.min;impact()};el.onchange=()=>{el.value=Math.min(+el.max,Math.max(+el.min,+el.value));impact()};
+});
+$('reset').onclick=()=>{$('method').value=base.method;$('k').value=base.param;$('minimum').value=20;$('target').value='top';isolated=false;configure()};
+new ResizeObserver(draw).observe($('plot'));configure();
+</script></html>
