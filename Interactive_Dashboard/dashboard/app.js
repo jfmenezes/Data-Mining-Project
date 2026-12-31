@@ -31,7 +31,7 @@ const median=(items,key)=>{
 };
 const groupFor=(r,v=state.view)=>map[v].get(r[labelKey[v]]);
 const displayName=g=>g.name;
-const displaySegment=(g,v)=>v==="behavior"?"H"+g.id:v==="value"?"B"+g.id:"S"+g.id;
+const displaySegment=(g,v)=>v==="behavior"?"H"+g.id:v==="value"?"B"+g.id:String(g.id);
 function toast(message){$("toast").textContent=message;$("toast").hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").hidden=true,2400);}
 function filters(){
   const q=state.search.trim().toUpperCase();
@@ -44,7 +44,7 @@ function filters(){
 function renderGroupFilters(){
   const counts=new Map();
   for(const r of state.visible) counts.set(r[labelKey[state.view]],(counts.get(r[labelKey[state.view]])||0)+1);
-  $("groupFilters").innerHTML=[...map[state.view].values()].map(g=>`<label class="group-filter"><input type="checkbox" data-group="${g.id}" ${state.groups.has(g.id)?"checked":""}><span class="dot" style="background:${g.color}"></span><span class="label-name">${esc(displaySegment(g,state.view))} · ${esc(displayName(g))}${g.description?`<small>${esc(g.description)}</small>`:""}</span><span class="count">${fmt.format(counts.get(g.id)||0)}</span></label>`).join("");
+  $("groupFilters").innerHTML=[...map[state.view].values()].map(g=>`<label class="group-filter"><input type="checkbox" data-group="${g.id}" ${state.groups.has(g.id)?"checked":""}><span class="dot" style="background:${g.color}"></span><span class="label-name">${esc(displaySegment(g,state.view))} · ${esc(displayName(g))}</span><span class="count">${fmt.format(counts.get(g.id)||0)}</span></label>`).join("");
   for(const c of $("groupFilters").querySelectorAll("input")) c.addEventListener("change",()=>{const id=Number(c.dataset.group);c.checked?state.groups.add(id):state.groups.delete(id);filters();$("groupFilters").querySelector(`[data-group="${id}"]`)?.focus();});
 }
 function render(){
@@ -65,21 +65,21 @@ function render(){
 function renderProfiles(){
   const countBy=new Map();
   for(const r of state.visible) countBy.set(r[labelKey[state.view]],(countBy.get(r[labelKey[state.view]])||0)+1);
-  $("profilesBody").innerHTML=[...map[state.view].values()].map(g=>`<tr><td><button class="profile-action" data-profile="${g.id}" title="Open segment details"><span class="segment-cell"><i class="dot" style="background:${g.color}"></i><span>${esc(displayName(g))}${g.description?`<small>${esc(g.description)}</small>`:""}</span></span></button></td><td>${fmt.format(countBy.get(g.id)||0)} / ${fmt.format(g.n)}</td><td>${money(g.monthly)}</td><td>${pct(g.usage)}</td><td>${decimal(g.tenure," mo")}</td><td>${format(g.addons,2)}</td><td>${fmt.format(g.active)}</td></tr>`).join("");
+  $("profilesBody").innerHTML=[...map[state.view].values()].map(g=>`<tr><td><button class="profile-action" data-profile="${g.id}" title="Open segment details"><span class="segment-cell"><i class="dot" style="background:${g.color}"></i><span>${esc(displaySegment(g,state.view))} · ${esc(displayName(g))}</span></span></button></td><td>${fmt.format(countBy.get(g.id)||0)} / ${fmt.format(g.n)}</td><td>${money(g.monthly)}</td><td>${pct(g.usage)}</td><td>${decimal(g.tenure," mo")}</td><td>${format(g.addons,2)}</td><td>${fmt.format(g.active)}</td></tr>`).join("");
   for(const b of $("profilesBody").querySelectorAll("button")) b.onclick=()=>openProfile(Number(b.dataset.profile));
 }
 function renderCustomers(){
   const total=state.visible.length,nPages=Math.max(1,Math.ceil(total/perPage));state.page=Math.min(state.page,nPages-1);
   const start=state.page*perPage,subset=state.visible.slice(start,start+perPage);
   $("resultRange").textContent=total?`${fmt.format(start+1)}–${fmt.format(start+subset.length)} of ${fmt.format(total)}`:"0 results";
-  $("customerBody").innerHTML=subset.length?subset.map(r=>{const g=groupFor(r);return `<tr><td><button class="detail-link" data-member="${esc(r.member_id)}">${esc(r.member_id)}</button></td><td><span class="segment-cell"><i class="dot" style="background:${g.color}"></i>${esc(displayName(g))}</span></td><td><span class="tag ${r.is_active?"":"ended"}">${r.is_active?"Active":"Ended"}</span></td><td>${money(r.monthly_value)}</td><td>${pct(r.usage_rate)}</td><td>${decimal(r.tenure_months," mo")}</td><td><button class="detail-link" data-member="${esc(r.member_id)}">Open details</button></td></tr>`}).join(""):'<tr><td colspan="7">No memberships match your filters.</td></tr>';
+  $("customerBody").innerHTML=subset.length?subset.map(r=>{const g=groupFor(r);return `<tr><td><button class="detail-link" data-member="${esc(r.member_id)}">${esc(r.member_id)}</button></td><td><span class="segment-cell"><i class="dot" style="background:${g.color}"></i>${esc(displaySegment(g,state.view))} · ${esc(displayName(g))}</span></td><td><span class="tag ${r.is_active?"":"ended"}">${r.is_active?"Active":"Ended"}</span></td><td>${money(r.monthly_value)}</td><td>${pct(r.usage_rate)}</td><td>${decimal(r.tenure_months," mo")}</td><td><button class="detail-link" data-member="${esc(r.member_id)}">Open details</button></td></tr>`}).join(""):'<tr><td colspan="7">No memberships match your filters.</td></tr>';
   const byID=new Map(subset.map(r=>[r.member_id,r]));
   for(const b of $("customerBody").querySelectorAll("button")) b.onclick=()=>openMember(byID.get(b.dataset.member));
   $("pageLabel").textContent=`Page ${state.page+1} of ${nPages}`;
   $("prev").disabled=state.page===0;$("next").disabled=state.page>=nPages-1;
 }
-function benchmark(g){return `<div class="detail-bench"><h3>Full segment benchmarks · ${esc(g.name)}</h3><p><strong>${fmt.format(g.n)}</strong> memberships · <strong>${fmt.format(g.active)}</strong> active at extraction</p><p>Median monthly value ${money(g.monthly)} · Utilization ${pct(g.usage)} · Tenure ${decimal(g.tenure," months")} · Mean add-ons ${format(g.addons,2)}</p><p>Active dormant: ${fmt.format(g.dormant)} of ${fmt.format(g.valid_gap)} active memberships with valid gaps</p></div>`;}
-function recommend(g){return g.recommendation?`<div class="detail-recommendation"><strong>Proposed business test</strong><p>${esc(g.recommendation)}</p><p><strong>KPI:</strong> ${esc(g.kpi)}</p></div>`:"";}
+function benchmark(g){return `<div class="detail-bench"><h3>Full segment benchmarks · ${esc(g.name)}</h3><p><strong>${fmt.format(g.n)}</strong> memberships · <strong>${fmt.format(g.active)}</strong> active at extraction</p><p>Median monthly value ${money(g.monthly)} · Value per visit ${money(g.value_per_visit)} · Utilization ${pct(g.usage)} · Tenure ${decimal(g.tenure," months")} · Mean add-ons ${format(g.addons,2)}</p><p>Active dormant: ${fmt.format(g.dormant)} of ${fmt.format(g.valid_gap)} active memberships with valid gaps</p>${g.renewed_pct!=null?`<p>Renewed: ${format(g.renewed_pct,2)}% · Early churn: ${format(g.early_churn_pct,2)}% (observed records)</p>`:""}</div>`;}
+function recommend(g){return g.recommendation?`<div class="detail-recommendation"><strong>Proposed action · ${esc(g.name)}</strong><p>${esc(g.recommendation)}</p><p><strong>Leading KPI:</strong> ${esc(g.kpi_lead)}</p><p><strong>Lagging KPI:</strong> ${esc(g.kpi_lag)}</p></div>`:"";}
 function openMember(r){
   if(!r)return;
   const g=groupFor(r),final=groupFor(r,"final");
@@ -88,7 +88,7 @@ function openMember(r){
   const dormant=r.active_dormant==null?"Not applicable / unknown":r.active_dormant===1?"Yes":"No";
   const stats=[["Monthly value",money(r.monthly_value)],["Value per visit",money(r.value_per_visit)],["Utilization",pct(r.usage_rate)],["Tenure",decimal(r.tenure_months," mo")],["Add-ons",format(r.n_add_ons)],["Days since last visit",r.days_since_last_visit==null?"Not available":format(r.days_since_last_visit)]];
   $("detailContent").innerHTML=`<span class="tag ${r.is_active?"":"ended"}">${r.is_active?"Active at extraction":"Ended at extraction"}</span> <span class="muted"> · ${esc(r.plan_tier)}</span>
-    <div class="modal-assignments">${Object.keys(map).map(v=>{const a=groupFor(r,v);return `<article class="${v===state.view?"current":""}"><small>${esc(viewNames[v])}</small><strong>${esc(displaySegment(a,v))} · ${esc(a.name)}</strong>${a.description?`<small>${esc(a.description)}</small>`:""}</article>`}).join("")}</div>
+    <div class="modal-assignments">${Object.keys(map).map(v=>{const a=groupFor(r,v);return `<article class="${v===state.view?"current":""}"><small>${esc(viewNames[v])}</small><strong>${esc(displaySegment(a,v))} · ${esc(a.name)}</strong></article>`}).join("")}</div>
     <h3>Observed member characteristics</h3><div class="detail-stats">${stats.map(([k,v])=>`<div><small>${esc(k)}</small><strong>${esc(v)}</strong></div>`).join("")}</div>
     <p class="muted">Dormant: ${esc(dormant)} · Financial review flag: ${r.financial_review?"Yes":"No"}</p><br>
     ${benchmark(g)}${recommend(final)}<p class="muted" style="margin-top:10px">Blank observations were not imputed for this profile display. The fitted model used notebook preprocessing.</p>`;
@@ -97,7 +97,7 @@ function openMember(r){
 function openProfile(id){
   const g=map[state.view].get(id);
   $("detailDialog").querySelector(".eyebrow").textContent="SEGMENT DETAIL";
-  $("detailID").textContent=displayName(g);
+  $("detailID").textContent=displaySegment(g,state.view)+" · "+displayName(g);
   $("detailContent").innerHTML=benchmark(g)+recommend(g)+`<p class="muted" style="margin-top:10px">Full selected-perspective cohort, independent of dashboard filters.</p>`;
   $("detailDialog").showModal();
 }
@@ -157,7 +157,7 @@ function draw(){
   // Legend is included on image export to remain understandable outside the app.
   let lx=13,ly=15;ctx.font="600 11px Segoe UI, Arial";ctx.textBaseline="middle";
   const legend=[...map[state.view].values()].filter(g=>state.groups.has(g.id));
-  for(const g of legend){const label=displaySegment(g,state.view)+" "+displayName(g),tw=ctx.measureText(label).width+29;if(lx+tw>w-50){lx=13;ly+=19;}ctx.fillStyle="#f8fbf9e8";ctx.fillRect(lx-4,ly-8,tw,17);ctx.fillStyle=g.color;ctx.beginPath();ctx.arc(lx+4,ly,4,0,Math.PI*2);ctx.fill();ctx.fillStyle="#243e34";ctx.fillText(label,lx+12,ly);lx+=tw;}
+  for(const g of legend){const label=displaySegment(g,state.view)+" · "+displayName(g),tw=ctx.measureText(label).width+29;if(lx+tw>w-50){lx=13;ly+=19;}ctx.fillStyle="#f8fbf9e8";ctx.fillRect(lx-4,ly-8,tw,17);ctx.fillStyle=g.color;ctx.beginPath();ctx.arc(lx+4,ly,4,0,Math.PI*2);ctx.fill();ctx.fillStyle="#243e34";ctx.fillText(label,lx+12,ly);lx+=tw;}
 }
 function pick(x,y){
   let target=null,best=9**2;
@@ -171,7 +171,7 @@ canvas.addEventListener("pointermove",e=>{
   if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>0){drag.moved=true;state.yaw+=dx*.009;state.pitch=Math.max(-1.5,Math.min(1.5,state.pitch+dy*.009));drag.x=e.clientX;drag.y=e.clientY;scheduleDraw();}return;}
   const [x,y]=local(e),p=pick(x,y);const tt=$("tooltip");
   if(!p){tt.hidden=true;return;}
-  tt.innerHTML=`<strong>${esc(p.r.member_id)}</strong><br>${esc(p.g.name)}<br>Click for details`;
+  tt.innerHTML=`<strong>${esc(p.r.member_id)}</strong><br>${esc(displaySegment(p.g,state.view))} · ${esc(p.g.name)}<br>Click for details`;
   tt.hidden=false;tt.style.left=Math.max(5,Math.min(canvas.clientWidth-tt.offsetWidth-5,x+12))+"px";tt.style.top=Math.max(5,Math.min(canvas.clientHeight-tt.offsetHeight-5,y+12))+"px";
 });
 canvas.addEventListener("pointerup",e=>{if(drag&&!drag.moved){const p=pick(...local(e));if(p)openMember(p.r);}drag=null;});
@@ -180,20 +180,19 @@ canvas.addEventListener("wheel",e=>{e.preventDefault();zoom(e.deltaY<0?1.13:1/1.
 canvas.addEventListener("keydown",e=>{const actions={ArrowLeft:()=>state.yaw-=.15,ArrowRight:()=>state.yaw+=.15,ArrowUp:()=>state.pitch=Math.min(1.5,state.pitch+.15),ArrowDown:()=>state.pitch=Math.max(-1.5,state.pitch-.15),"+":()=>zoom(1.15),"-":()=>zoom(1/1.15),"0":resetCamera};if(actions[e.key]){e.preventDefault();actions[e.key]();scheduleDraw();}});
 $("zoomIn").onclick=()=>zoom(1.25);$("zoomOut").onclick=()=>zoom(.8);$("resetCamera").onclick=resetCamera;
 new ResizeObserver(scheduleDraw).observe(canvas);
-/* Downloads use current filtered rows. CSV fields retain official notebook names;
-   descriptions are separate metadata, not replacements for the official labels. */
+/* Downloads use current filtered rows and exact final notebook labels. */
 function csvCell(value){const s=value==null?"":String(value);return '"'+s.replaceAll('"','""')+'"';}
 function csv(header,records){return "\uFEFF"+[header,...records].map(row=>row.map(csvCell).join(",")).join("\r\n")+"\r\n";}
 function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);}
 $("exportMembers").onclick=()=>{
-  const header=["member_id","final_cluster","final_segment","final_description","value_kmeans_addons","value_segment","behavioral_cluster","behavioral_segment","selected_perspective","selected_cluster","selected_segment","is_active","active_dormant","financial_review","plan_tier_profile","monthly_value","value_per_visit","usage_rate","tenure_months","n_add_ons","recency_vs_usual_gap","days_since_last_visit"];
-  const records=state.visible.map(r=>[r.member_id,r.final_cluster,groupFor(r,"final").name,groupFor(r,"final").description,r.value_kmeans_addons,groupFor(r,"value").name,r.behavioral_cluster,groupFor(r,"behavior").name,state.view,r[labelKey[state.view]],groupFor(r).name,r.is_active,r.active_dormant,r.financial_review,r.plan_tier,r.monthly_value,r.value_per_visit,r.usage_rate,r.tenure_months,r.n_add_ons,r.recency_vs_usual_gap,r.days_since_last_visit]);
+  const header=["member_id","final_cluster","final_segment","value_kmeans_addons","value_segment","behavioral_cluster","behavioral_segment","selected_perspective","selected_cluster","selected_segment","is_active","active_dormant","financial_review","plan_tier_profile","monthly_value","value_per_visit","usage_rate","tenure_months","n_add_ons","recency_vs_usual_gap","days_since_last_visit"];
+  const records=state.visible.map(r=>[r.member_id,r.final_cluster,groupFor(r,"final").name,r.value_kmeans_addons,groupFor(r,"value").name,r.behavioral_cluster,groupFor(r,"behavior").name,state.view,r[labelKey[state.view]],groupFor(r).name,r.is_active,r.active_dormant,r.financial_review,r.plan_tier,r.monthly_value,r.value_per_visit,r.usage_rate,r.tenure_months,r.n_add_ons,r.recency_vs_usual_gap,r.days_since_last_visit]);
   download(new Blob([csv(header,records)],{type:"text/csv;charset=utf-8"}),`ACDC_${state.view}_members.csv`);toast(fmt.format(records.length)+" memberships exported.");
 };
 $("exportProfiles").onclick=()=>{
   const counts=new Map();for(const r of state.visible)counts.set(r[labelKey[state.view]],(counts.get(r[labelKey[state.view]])||0)+1);
-  const header=["perspective","cluster_id","official_segment","description","visible_count","full_segment_count","median_monthly_value","median_usage_rate","median_tenure_months","mean_n_add_ons","active_members","dormant_active_members","active_with_valid_gap","proposed_test","kpi"];
-  const result=[...map[state.view].values()].map(g=>[state.view,g.id,g.name,g.description,counts.get(g.id)||0,g.n,g.monthly,g.usage,g.tenure,g.addons,g.active,g.dormant,g.valid_gap,g.recommendation,g.kpi]);
+  const header=["perspective","cluster_id","segment","visible_count","full_segment_count","median_monthly_value","median_value_per_visit","median_usage_rate","median_tenure_months","mean_n_add_ons","active_members","dormant_active_members","active_with_valid_gap","renewed_pct","early_churn_pct","proposed_action","leading_kpi","lagging_kpi"];
+  const result=[...map[state.view].values()].map(g=>[state.view,g.id,g.name,counts.get(g.id)||0,g.n,g.monthly,g.value_per_visit,g.usage,g.tenure,g.addons,g.active,g.dormant,g.valid_gap,g.renewed_pct,g.early_churn_pct,g.recommendation,g.kpi_lead,g.kpi_lag]);
   download(new Blob([csv(header,result)],{type:"text/csv;charset=utf-8"}),`ACDC_${state.view}_profiles.csv`);toast("Segment profiles exported.");
 };
 $("exportPNG").onclick=()=>{
@@ -205,6 +204,6 @@ $("exportPNG").onclick=()=>{
   c.drawImage(canvas,0,57,canvas.width/ratio,canvas.height/ratio);
   exportCanvas.toBlob(blob=>{if(blob){download(blob,`ACDC_${state.view}_3D.png`);toast("Current 3D view exported.");}},"image/png");
 };
-$("sourceNote").textContent="Source: "+D.source.notebook+" and "+D.source.dataset+". Data version verified against the saved notebook outputs. "+D.validation.length+" automated reproduction checks.";
+$("sourceNote").textContent="Aligned with "+D.aligned_to.notebook+" and the final report. Existing assignments and coordinates retained; saved notebook counts, member examples and profile statistics verified without re-running the notebook.";
 filters();
 })();

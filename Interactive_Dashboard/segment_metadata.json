@@ -1,0 +1,86 @@
+{
+  "notebook": "Group34_Clustering_Final.ipynb",
+  "notebook_sha256": "dda5116faa5a6b3f67719619fa58b991f214011a5d1bef8225596acac5486a36",
+  "report": "Group34_Clustering_Report.docx",
+  "report_sha256": "ccdf673d32fb224ece387542c2b5bad1fb6e240dbaf63e0cebd00cc3b76005c0",
+  "groups": {
+    "final": {
+      "1": {
+        "name": "Free2Play",
+        "recommendation": "Review the accounts with zero recorded value, starting with the 474 active ones. Check for data errors, missed invoices and uncollected payments.",
+        "kpi_lead": "Share of accounts reconciled",
+        "kpi_lag": "Payments recovered",
+        "renewed_pct": 48.13,
+        "early_churn_pct": 36.21
+      },
+      "2": {
+        "name": "RageQuitters",
+        "recommendation": "Ask former members why they stopped visiting, offer a plan that fits them better and test a temporary discount. For the 573 active members, test onboarding in the first weeks.",
+        "kpi_lead": "Reactivation rate, visits in the first 30 days",
+        "kpi_lag": "Retention after 90 days",
+        "renewed_pct": 2.31,
+        "early_churn_pct": 97.72
+      },
+      "3": {
+        "name": "Grinders",
+        "recommendation": "Reward regular attendance with a membership discount and promote add-ons and guest passes.",
+        "kpi_lead": "Uptake of add-ons and guest passes",
+        "kpi_lag": "Extra revenue minus discounts and service costs",
+        "renewed_pct": 62.6,
+        "early_churn_pct": 3.89
+      },
+      "4": {
+        "name": "Battlepass Buyers",
+        "recommendation": "Offer a trial of the next plan tier as a reward to members who attend consistently.",
+        "kpi_lead": "Change in utilization",
+        "kpi_lag": "Share of trial members who upgrade",
+        "renewed_pct": 60.46,
+        "early_churn_pct": 10.51
+      },
+      "5": {
+        "name": "AFK Whales",
+        "recommendation": "Keep contact light. Ask if they use ACDC as a business address, and offer a small discount on relevant add-ons if they are interested.",
+        "kpi_lead": "Add-on uptake",
+        "kpi_lag": "Renewals and revenue kept after discounts",
+        "renewed_pct": 88.73,
+        "early_churn_pct": 0.24
+      },
+      "6": {
+        "name": "Tryhards",
+        "recommendation": "Offer eligible Full Time and Dedicated Desk members a trial of the next tier.",
+        "kpi_lead": "Upgrade rate",
+        "kpi_lag": "Value per visit and visit frequency",
+        "renewed_pct": 84.15,
+        "early_churn_pct": 0.0
+      }
+    },
+    "value": {
+      "1": {
+        "name": "Unknown value"
+      },
+      "2": {
+        "name": "Basic low-value"
+      },
+      "3": {
+        "name": "Paying but absent"
+      },
+      "4": {
+        "name": "Engaged high-value"
+      }
+    },
+    "behavior": {
+      "0": {
+        "name": "Long tenure, low usage"
+      },
+      "1": {
+        "name": "Short-stay light users"
+      },
+      "2": {
+        "name": "Long relative absence"
+      },
+      "3": {
+        "name": "High usage"
+      }
+    }
+  }
+}

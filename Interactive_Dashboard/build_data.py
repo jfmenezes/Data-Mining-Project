@@ -124,15 +124,8 @@ def build(notebook, dataset, out):
             return max(1,bound)
         # Equal-scale axes within a view to preserve Euclidean geometry.
         meta={}
-        descriptions = {1:"Value to verify", 2:"Short-stay light users", 3:"Frequent basic users",
-                        4:"Moderate use, higher value", 5:"Paying, low attendance", 6:"Engaged, high value"}
-        recs={
-            1:["Check billing records for data errors, missed invoices and uncollected payments.","Share reconciled and payments recovered"],
-            2:["Test onboarding for new members and a tailored win-back offer for former members.","Reactivation, visits after 30 days and retention after 90 days"],
-            3:["Test attendance discounts and promote guest passes and add-ons.","Extra revenue less discounts and service costs"],
-            4:["Reward consistent visits with a trial of the next plan tier.","Utilization and upgrades after the trial"],
-            5:["Keep outreach light. Ask about business address needs before offering relevant add-on discounts.","Add-on uptake, renewals and retained revenue"],
-            6:["Check upgrade eligibility for Full Time and Dedicated Desk members and offer a trial of the next tier.","Upgrade rate, value per visit and visit frequency"]}
+        metadata=json.loads((ROOT/"segment_metadata.json").read_text(encoding="utf-8"))
+        assert metadata["notebook_sha256"] == NB_HASH
         specs=[
             ("final",g["final_cluster"],g["final_names"],fin,[f"PC{i+1} ({v:.1%})" for i,v in enumerate(pca.explained_variance_ratio_)],
              ["n_add_ons","monthly_value","value_per_visit","usage_rate","tenure_months"],
@@ -152,7 +145,12 @@ def build(notebook, dataset, out):
                           dormant=int(member.loc[mask,"active_dormant"].sum()),
                           valid_gap=int(member.loc[mask,"active_dormant"].count()))
                 if key=="final":
-                    item.update(description=descriptions[i],recommendation=recs[i][0],kpi=recs[i][1])
+                    entry=metadata["groups"][key][str(i)]
+                    assert entry["name"]==name
+                    for column,field in [("renewed_%","renewed_pct"),("early_churn_%","early_churn_pct")]:
+                        assert round(float(g["final_profile"].loc[i,column]),2)==entry[field]
+                    item.update(entry)
+                item["value_per_visit"]=float(group.value_per_visit.median())
                 prof.append(item)
             meta[key]=dict(axes=axes,features=features,note=note,range=axis_range(coords),groups=prof)
         fields=["member_id","final_cluster","value_kmeans_addons","behavioral_cluster","is_active","active_dormant",
@@ -170,12 +168,13 @@ def build(notebook, dataset, out):
         records=json.loads(frame.to_json(orient="values",double_precision=10))
         payload=dict(schema=1,source=dict(notebook=notebook.name,dataset=dataset.name,notebook_sha256=NB_HASH,dataset_sha256=DATA_HASH,
                                         reference_date="2024-01-01",member_count=len(frame)),
+                     aligned_to={k:v for k,v in metadata.items() if k!="groups"},
                      views=meta,fields=fields,rows=records,validation=checks,
                      metrics=dict(silhouette=float(g["merge_scores"].loc[(g["selected_method"],6),"silhouette"]),
                                   r2=float(g["merge_scores"].loc[(g["selected_method"],6),"r2"])))
         out.mkdir(parents=True,exist_ok=True)
         (out/"data.js").write_text("window.ACDC_DATA = "+json.dumps(payload,separators=(",",":"),allow_nan=False)+";\n",encoding="utf-8")
-        (out.parent/"data_validation.json").write_text(json.dumps({k:payload[k] for k in ["source","validation","metrics"]},indent=2),encoding="utf-8")
+        (out.parent/"data_validation.json").write_text(json.dumps({k:payload[k] for k in ["source","aligned_to","validation","metrics"]},indent=2),encoding="utf-8")
         print("Wrote",len(records),"members,",len(checks),"checks passed.",flush=True)
 
 if __name__=="__main__":

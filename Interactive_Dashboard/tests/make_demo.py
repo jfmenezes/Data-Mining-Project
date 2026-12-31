@@ -109,4 +109,4 @@ lines=[]
 for name,secs in seq:lines.extend([f"file '{(OUT/name).resolve()}'",f"duration {secs}"])
 lines.append(f"file '{(OUT/seq[-1][0]).resolve()}'")
 (OUT/"concat.txt").write_text("\n".join(lines)+"\n")
-subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(),"-hide_banner","-loglevel","error","-y","-f","concat","-safe","0","-i",str(OUT/"concat.txt"),"-vf","fps=15,format=yuv420p","-c:v","libx264","-preset","fast","-crf","23","-movflags","+faststart",str(ROOT/"ACDC_Option4_Demo.mp4")],check=True)
+subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(),"-hide_banner","-loglevel","error","-y","-f","concat","-safe","0","-i",str(OUT/"concat.txt"),"-vf","fps=15,format=yuv420p","-c:v","libx264","-preset","fast","-crf","23","-movflags","+faststart",str(OUT/"preview.mp4")],check=True)

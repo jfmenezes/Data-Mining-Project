@@ -7,6 +7,12 @@
     "reference_date": "2024-01-01",
     "member_count": 15153
   },
+  "aligned_to": {
+    "notebook": "Group34_Clustering_Final.ipynb",
+    "notebook_sha256": "dda5116faa5a6b3f67719619fa58b991f214011a5d1bef8225596acac5486a36",
+    "report": "Group34_Clustering_Report.docx",
+    "report_sha256": "ccdf673d32fb224ece387542c2b5bad1fb6e240dbaf63e0cebd00cc3b76005c0"
+  },
   "validation": [
     "Raw dataset shape",
     "Value x behavioral: all 16 saved contingency counts",

@@ -50,7 +50,8 @@ const status=[];
 function ok(s){status.push(s);console.log("PASS",s);}
 (async()=>{
 flush();n("15,153");assert.equal(nodes.groupFilters.children.length,6);
-assert.equal(nodes.metricActive.textContent,"3,884"); // exact full-cohort active at extraction
+assert.equal(nodes.metricActive.textContent,"3,884");
+for(const name of ["Free2Play","RageQuitters","Grinders","Battlepass Buyers","AFK Whales","Tryhards"])assert(nodes.groupFilters.innerHTML.includes(name)); // exact full-cohort active at extraction
 ok("Initial final view shows all 15,153 IDs, 6 groups, 3,884 active");frame("01_final");
 const before=nodes.plot.realCanvas.toBuffer("image/png");
 nodes.plot.fire("pointerdown",{clientX:440,clientY:230,pointerId:1});
@@ -63,11 +64,12 @@ tab("behavior");n("15,153");assert.equal(nodes.groupFilters.children.length,4);f
 tab("final");click("noGroups");n("0");assert.equal(nodes.exportMembers.disabled,true);ok("Empty selection handled and member export disabled");
 const check=nodes.groupFilters.children.find(c=>c.dataset.group==="5");check.checked=true;check.fire("change",{target:check});flush();n("1,673");frame("05_afks");ok("Final group 5 yields exactly 1,673 IDs");
 input("status","active","change");n("1,369");frame("06_active");ok("Group 5 + active yields exactly 1,369 members");
-click("exportMembers");let exported=downloads.at(-1),csv=await exported.blob.text();assert.equal(exported.name,"ACDC_final_members.csv");assert.equal(csv.trim().split(/\r?\n/).length,1370);assert.match(csv,/CW000003/);ok("Filtered CSV has 1,369 data rows and notebook assignments");
+click("exportMembers");let exported=downloads.at(-1),csv=await exported.blob.text();assert.equal(exported.name,"ACDC_final_members.csv");assert.equal(csv.trim().split(/\r?\n/).length,1370);assert.match(csv,/CW000003/);assert.match(csv,/"AFK Whales"/);assert(!csv.includes("final_nickname"));ok("Filtered CSV has 1,369 data rows and notebook assignments");
 if(screenshotDir)fs.writeFileSync(path.join(screenshotDir,"exported_members.csv"),csv);
-click("exportProfiles");exported=downloads.at(-1);csv=await exported.blob.text();assert.equal(csv.trim().split(/\r?\n/).length,7);assert.match(csv,/"1369","1673"/);ok("Profile CSV has six rows and distinct visible / full counts");
+click("exportProfiles");exported=downloads.at(-1);csv=await exported.blob.text();assert.equal(csv.trim().split(/\r?\n/).length,7);assert.match(csv,/"1369","1673"/);assert.match(csv,/"AFK Whales"/);assert.match(csv,/"Add-on uptake","Renewals and revenue kept after discounts"/);
+if(screenshotDir)fs.writeFileSync(path.join(screenshotDir,"exported_profiles.csv"),csv);ok("Profile CSV has six rows and distinct visible / full counts");
 click("exportPNG");exported=downloads.at(-1);assert.equal(exported.name,"ACDC_final_3D.png");assert.equal(exported.blob.type,"image/png");const png=Buffer.from(await exported.blob.arrayBuffer());assert.equal(png.subarray(1,4).toString(),"PNG");if(screenshotDir)fs.writeFileSync(path.join(screenshotDir,"exported_chart.png"),png);ok("PNG export produces valid native-canvas image");
-input("search","CW000003","input");n("1");assert.match(nodes.customerBody.innerHTML,/CW000003/);frame("07_member");nodes.customerBody.children[0].click();assert(nodes.detailDialog.open);assert.equal(nodes.detailID.textContent,"CW000003");assert.match(nodes.detailContent.innerHTML,/AFK Whales/);assert.match(nodes.detailContent.innerHTML,/Paying but absent/);assert.match(nodes.detailContent.innerHTML,/Long tenure, low usage/);assert.match(nodes.detailContent.innerHTML,/Dormant: Yes/);ok("Customer row opens modal with all three exact notebook labels, flags and benchmarks");
+input("search","CW000003","input");n("1");assert.match(nodes.customerBody.innerHTML,/CW000003/);frame("07_member");nodes.customerBody.children[0].click();assert(nodes.detailDialog.open);assert.equal(nodes.detailID.textContent,"CW000003");assert.match(nodes.detailContent.innerHTML,/AFK Whales/);assert.match(nodes.detailContent.innerHTML,/Paying but absent/);assert.match(nodes.detailContent.innerHTML,/Long tenure, low usage/);assert.match(nodes.detailContent.innerHTML,/Dormant: Yes/);assert.match(nodes.detailContent.innerHTML,/Leading KPI:/);assert.match(nodes.detailContent.innerHTML,/Lagging KPI:/);ok("Customer row opens modal with all three exact notebook labels, flags and benchmarks");
 if(screenshotDir)fs.writeFileSync(path.join(screenshotDir,"detail.html"),nodes.detailContent.innerHTML);
 click("closeDetail");assert.equal(nodes.detailDialog.open,false);
 const data=sandbox.window.ACDC_DATA,one=data.rows.find(r=>r[0]==="CW000003"),ix=data.fields.indexOf("final_x"),range=data.views.final.range;

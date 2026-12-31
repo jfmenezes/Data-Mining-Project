@@ -2,7 +2,7 @@
 
 NOVA IMS, Group 34, Deliverable 2, Option 4
 
-[Watch the demonstration](ACDC_Option4_Demo.mp4) · [Final notebook](../Notebooks/Final/Group34_Clustering_Final.ipynb) · [Validation results](data_validation.json)
+[Watch the two-minute live demonstration](ACDC_Option4_Demo.mp4) · [Final notebook](../Notebooks/Final/Group34_Clustering_Final.ipynb) · [Validation results](data_validation.json)
 
 ## Open the dashboard
 
@@ -25,7 +25,11 @@ The dashboard lets ACDC investigate why high spending and low attendance can coe
 
 ## Rebuild and test
 
-The supplied dashboard is ready to use. To regenerate it, run these commands from the repository root in an isolated Python environment.
+The supplied dashboard is ready to use. The six recommendations and their leading and lagging indicators in [segment_metadata.json](segment_metadata.json) correspond to Table 4 of the [project report](../Reports/Group34_Clustering_Report.pdf). The builder checks segment names, renewal rates and early churn against the notebook. Early churn excludes missing tenure and active memberships with three months or less of follow-up.
+
+The live demonstration was recorded separately. The optional frame-rendering script in the tests folder only generates a preview.
+
+To regenerate it, run these commands from the repository root in an isolated Python environment.
 
 ```sh
 python -m pip install -r Interactive_Dashboard/requirements.txt

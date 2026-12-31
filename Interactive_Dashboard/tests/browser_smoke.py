@@ -6,7 +6,8 @@ import csv, io, math
 from playwright.sync_api import sync_playwright, expect
 ROOT=Path(__file__).resolve().parents[1]
 with sync_playwright() as p:
-    browser=p.chromium.launch()
+    import os
+    browser=p.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH"))
     page=browser.new_page(viewport={"width":1440,"height":1000},accept_downloads=True)
     errors=[]
     page.on("pageerror",lambda e: errors.append(str(e)))
@@ -14,6 +15,8 @@ with sync_playwright() as p:
     expect(page.locator("#metricN")).to_have_text("15,153")
     expect(page.locator("#groupFilters input")).to_have_count(6)
     expect(page.locator("#metricActive")).to_have_text("3,884")
+    for name in ["Free2Play","RageQuitters","Grinders","Battlepass Buyers","AFK Whales","Tryhards"]:
+        assert name in page.locator("#groupFilters").inner_text()
     page.wait_for_timeout(200)
     canvas=page.locator("#plot")
     before=canvas.evaluate("(c)=>c.toDataURL()")
@@ -38,9 +41,13 @@ with sync_playwright() as p:
     with dl.value.path().open(encoding="utf-8-sig",newline="") as f: members=list(csv.DictReader(f))
     assert len(members)==1369 and {r["final_cluster"] for r in members}=={"5"}
     assert {r["is_active"] for r in members}=={"true"}
+    assert {r["final_segment"] for r in members}=={"AFK Whales"}
+    assert "final_nickname" not in members[0]
     with page.expect_download() as dl: page.locator("#exportProfiles").click()
     with dl.value.path().open(encoding="utf-8-sig",newline="") as f: profiles=list(csv.DictReader(f))
     assert len(profiles)==6 and profiles[4]["visible_count"]=="1369" and profiles[4]["full_segment_count"]=="1673"
+    assert profiles[4]["segment"]=="AFK Whales" and profiles[4]["leading_kpi"]=="Add-on uptake"
+    assert profiles[4]["lagging_kpi"]=="Renewals and revenue kept after discounts"
     with page.expect_download() as dl: page.locator("#exportPNG").click()
     assert dl.value.path().read_bytes().startswith(b"\x89PNG\r\n\x1a\n")
     page.locator("#search").fill("CW000003")
@@ -48,7 +55,7 @@ with sync_playwright() as p:
     page.locator('#customerBody [data-member="CW000003"]').first.click()
     expect(page.locator("#detailDialog")).to_be_visible()
     expect(page.locator("#detailID")).to_have_text("CW000003")
-    for s in ["AFK Whales","Paying but absent","Long tenure, low usage","Dormant: Yes"]:
+    for s in ["AFK Whales","Paying but absent","Long tenure, low usage","Dormant: Yes","Leading KPI:","Lagging KPI:"]:
         assert s in page.locator("#detailContent").inner_text()
     page.locator("#closeDetail").click()
     page.locator("#resetCamera").click()
