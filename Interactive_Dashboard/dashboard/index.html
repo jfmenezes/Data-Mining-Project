@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ACDC | Customer Segmentation Explorer</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="data.js"></script><script defer src="app.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><div class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div><strong>ACDC</strong><span>Customer intelligence</span></div></div>
+  <div class="course">NOVA IMS · DATA MINING <span>GROUP 34</span></div>
+</header>
+<main>
+<section class="intro">
+  <div><p class="eyebrow">CUSTOMER SEGMENTATION</p><h1>Explore the membership base</h1><p class="muted">Selected models from the final Group 34 notebook · Snapshot: 1 January 2024</p></div>
+  <button class="outline" id="resetAll">Reset filters</button>
+</section>
+<nav class="views" aria-label="Segmentation perspective">
+  <button data-view="final" class="selected" aria-pressed="true"><strong>Final segmentation</strong><span>6 groups · Integrated</span></button>
+  <button data-view="value" aria-pressed="false"><strong>Value perspective</strong><span>4 groups · Version B</span></button>
+  <button data-view="behavior" aria-pressed="false"><strong>Behavioral perspective</strong><span>4 groups · Usage, tenure & recency</span></button>
+</nav>
+<section class="metrics" aria-label="Current selection summary">
+  <article><p>Visible memberships</p><strong id="metricN">—</strong><small id="metricNSub">—</small></article>
+  <article><p>Active at extraction</p><strong id="metricActive">—</strong><small id="metricActiveSub">—</small></article>
+  <article><p>Median monthly value</p><strong id="metricValue">—</strong><small>Observed values only</small></article>
+  <article><p>Median utilization</p><strong id="metricUsage">—</strong><small>Observed usage / plan entitlement</small></article>
+</section>
+<section class="workspace">
+  <article class="panel visual">
+    <div class="panel-heading"><div><h2 id="chartTitle">Final customer segments</h2><p id="chartNote" class="muted"></p></div><button id="exportPNG" class="outline compact">Export PNG</button></div>
+    <div class="plot-wrap">
+      <canvas id="plot" tabindex="0" role="img" aria-label="Interactive three-dimensional membership scatter plot. Rotate using arrow keys, zoom using plus and minus. Select a member using the customer finder."></canvas>
+      <div id="tooltip" class="tooltip" hidden></div>
+      <div id="emptyPlot" class="empty-plot" hidden>No members match these filters.</div>
+      <div class="plot-toolbar" aria-label="3D camera controls">
+        <button id="zoomIn" title="Zoom in" aria-label="Zoom in">+</button><button id="zoomOut" title="Zoom out" aria-label="Zoom out">−</button><button id="resetCamera" title="Reset camera" aria-label="Reset camera">↺</button>
+      </div>
+      <div class="plot-help">Drag to rotate · Scroll to zoom · Click a point for details</div>
+    </div>
+    <div class="chart-footer"><span id="plotCount">—</span><span id="axisNote"></span></div>
+  </article>
+  <aside class="panel filters">
+    <div class="panel-heading"><div><h2>Filters</h2><p class="muted">Updates chart, summary and table.</p></div></div>
+    <label for="status">Membership status</label><select id="status"><option value="all">All statuses</option><option value="active">Active at extraction</option><option value="ended">Ended at extraction</option></select>
+    <label for="search">Find membership ID</label><div class="search-wrap"><input id="search" type="search" placeholder="e.g. CW000003" autocomplete="off"></div>
+    <div class="legend-heading"><h3>Segments</h3><div><button class="text-btn" id="allGroups">All</button><span> / </span><button class="text-btn" id="noGroups">None</button></div></div>
+    <div id="groupFilters" class="group-filters"></div>
+    <div class="filter-bottom"><span id="filterMessage"></span><button class="primary" id="exportMembers">Export members CSV</button><button class="outline" id="exportProfiles">Export profiles CSV</button></div>
+  </aside>
+</section>
+<section class="panel profiles">
+  <div class="panel-heading"><div><h2>Segment profiles</h2><p class="muted">Full segment benchmarks from the selected perspective. Visible counts reflect your filters.</p></div></div>
+  <div class="table-wrap"><table><thead><tr><th>Segment</th><th>Visible / total</th><th>Median monthly value</th><th>Median utilization</th><th>Median tenure</th><th>Mean add-ons</th><th>Active members</th></tr></thead><tbody id="profilesBody"></tbody></table></div>
+</section>
+<section class="panel customers">
+  <div class="panel-heading"><div><h2>Membership explorer</h2><p class="muted">Select a row to open the same detail panel as a 3D point.</p></div><span id="resultRange"></span></div>
+  <div class="table-wrap"><table><thead><tr><th>ID</th><th>Selected segment</th><th>Status</th><th>Monthly value</th><th>Utilization</th><th>Tenure</th><th></th></tr></thead><tbody id="customerBody"></tbody></table></div>
+  <div class="pagination"><button id="prev" class="outline compact">Previous</button><span id="pageLabel"></span><button id="next" class="outline compact">Next</button></div>
+</section>
+<section class="notes"><h2>Data and interpretation</h2><p>One point per retained membership ID. The final six-cluster model uses add-on count, log monthly value, log value per visit, usage rate and tenure, standardized as in the notebook. PCA is a projection for exploration only; it does not change any assignments. The two other perspectives show their three fitted standardized features.</p><p>Profile values use validated observations before imputation and capping, excluding missing values. Monthly value is historical lifetime value divided by observed tenure (minimum one month), not current monthly revenue. “Active” means active at the extraction date; dormant means active with a valid attendance gap above 60 days. Recommendations are proposed tests, not proven outcomes.</p><p id="sourceNote"></p></section>
+</main>
+<footer>Group 34 · NOVA IMS · Deliverable 2 / Option 4</footer>
+<dialog id="detailDialog"><div class="modal-head"><div><p class="eyebrow">MEMBERSHIP DETAIL</p><h2 id="detailID"></h2></div><button class="close" id="closeDetail" aria-label="Close customer details">×</button></div><div id="detailContent"></div></dialog>
+<div id="toast" role="status" hidden></div>
+<noscript>This dashboard requires JavaScript. Enable it and open this page again.</noscript>
+</body></html>

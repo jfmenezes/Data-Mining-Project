@@ -1,0 +1,38 @@
+{
+  "source": {
+    "notebook": "Group34_Clustering_Final.ipynb",
+    "dataset": "acdc_dataset.csv",
+    "notebook_sha256": "dda5116faa5a6b3f67719619fa58b991f214011a5d1bef8225596acac5486a36",
+    "dataset_sha256": "98332f8b31fbe1b99cb73a59c0e6e0f05cbfc37de2371021209b51f82ead20ed",
+    "reference_date": "2024-01-01",
+    "member_count": 15153
+  },
+  "validation": [
+    "Raw dataset shape",
+    "Value x behavioral: all 16 saved contingency counts",
+    "All 96 value-behavior combinations x final cluster cells",
+    "All 30 five-to-six transition cells",
+    "All saved final cluster profile metrics (display precision)",
+    "Observed-data coverage by segment (display precision)",
+    "All fields of the five saved member assignment examples",
+    "K=5 r2 (saved output precision)",
+    "K=5 silhouette (saved output precision)",
+    "K=5 shared_silhouette (saved output precision)",
+    "K=5 shared_R2 (saved output precision)",
+    "K=5 nonzero_silhouette (saved output precision)",
+    "K=5 smallest_pct (saved output precision)",
+    "K=6 r2 (saved output precision)",
+    "K=6 silhouette (saved output precision)",
+    "K=6 shared_silhouette (saved output precision)",
+    "K=6 shared_R2 (saved output precision)",
+    "K=6 nonzero_silhouette (saved output precision)",
+    "K=6 smallest_pct (saved output precision)",
+    "Final IDs and counts",
+    "15,153 unique membership IDs",
+    "Segment 1 exactly equals modeled zero monthly value"
+  ],
+  "metrics": {
+    "silhouette": 0.3987901114914087,
+    "r2": 0.7458866386683418
+  }
+}

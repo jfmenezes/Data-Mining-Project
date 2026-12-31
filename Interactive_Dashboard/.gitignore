@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+node_modules/
+browser_preview.png
+demo_frames/
+video_frames/
+.DS_Store

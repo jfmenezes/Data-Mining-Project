@@ -4,11 +4,12 @@
 
 How can Amazing Creative Desk Coworking (ACDC) tailor its services to members with different spending and attendance patterns? We analyzed **15,153 membership IDs** and identified **six segments**. Two higher-value groups use similar numbers of add-ons, yet one uses half its plan and the other uses about four fifths. That distinction gives ACDC a reason to test different retention offers.
 
-[Final notebook](Notebooks/Final/Group34_Clustering_Code.ipynb) · [Tuning demo (1 min 52 s)](Tuning/Group34_Demo_K6.mp4) · [EDA slides](Slides/Group34_EDA_Slides.pdf) · [Project guidelines](DM2627_ProjectGuidelines.pdf)
+[Final notebook](Notebooks/Final/Group34_Clustering_Final.ipynb) · [Tuning demo (1 min 52 s)](Tuning/Group34_Demo_K6.mp4) · [EDA slides](Slides/Group34_EDA_Slides.pdf) · [Project guidelines](DM2627_ProjectGuidelines.pdf)
 
 ## Explore the results
 
-- **Read the analysis.** The [final notebook](Notebooks/Final/Group34_Clustering_Code.ipynb) includes the executed analysis, model comparisons and segment profiles. Section 4.6 shows how the five-cluster solution changes at six clusters. Section 6.4 contains the final assignments.
+- **Read the analysis.** The [final notebook](Notebooks/Final/Group34_Clustering_Final.ipynb) includes the executed analysis, model comparisons and segment profiles. Section 4.6 shows how the five-cluster solution changes at six clusters. Section 6.4 contains the final assignments.
+- **Explore the six segments.** The [interactive 3D dashboard](Interactive_Dashboard/README.md) lets you compare the final, value and behavioral groups, inspect a membership and export filtered results. [Watch the dashboard demo](Interactive_Dashboard/ACDC_Option4_Demo.mp4).
 - **Try the tuning interface.** Download [Group34_Tuning.html](Tuning/Group34_Tuning.html) and open it locally in a browser. It works offline. Move K from 6 to 5, then choose **Reset to notebook** and compare S4 with S6. The interface switches between 72 precomputed configurations. The [tuning guide](Tuning/README.md) explains the models, campaign assumptions and rebuild steps.
 - **Explore the original data.** The [Streamlit dashboard](dashboard.py) covers the exploratory phase. Use the final notebook for the cleaned population and segment assignments.
 
@@ -18,12 +19,12 @@ Monthly value, plan usage and tenure are medians. Counts include active and form
 
 | Segment | IDs | Monthly value | Plan usage | Tenure | Proposed action |
 |---|---:|---:|---:|---:|---|
-| S1 · Value to verify | 1,693 | €0 | 42% | 9.4 mo | Reconcile billing and complimentary access |
-| S2 · Short-stay light users | 4,204 | €152 | 32% | 1.9 mo | Test first-week onboarding |
-| S3 · Frequent basic users | 3,828 | €180 | 90% | 10.0 mo | Offer a trial of an unused add-on |
-| S4 · Moderate-use higher-value members | 1,793 | €341 | 50% | 10.7 mo | Test a plan review and booking support |
-| S5 · Paying, low-attendance members | 1,673 | €349 | 5% | 27.2 mo | Check recent attendance and remote service needs |
-| S6 · Engaged high-value members | 1,962 | €400 | 81% | 26.2 mo | Test priority booking for popular services |
+| S1 · Free2Play | 1,693 | €0 | 42% | 9.4 mo | Reconcile billing and complimentary access |
+| S2 · RageQuitters | 4,204 | €152 | 32% | 1.9 mo | Test first-week onboarding |
+| S3 · Grinders | 3,828 | €180 | 90% | 10.0 mo | Test attendance rewards and add-on promotions |
+| S4 · Battlepass Buyers | 1,793 | €341 | 50% | 10.7 mo | Reward attendance with a higher-tier trial |
+| S5 · AFK Whales | 1,673 | €349 | 5% | 27.2 mo | Check recent attendance and remote service needs |
+| S6 · Tryhards | 1,962 | €400 | 81% | 26.2 mo | Test upgrades for eligible five-day plans |
 
 ## How we selected the model
 
@@ -57,7 +58,7 @@ From the repository root, create a Python environment. The final notebook was ex
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install jupyterlab numpy pandas scipy "matplotlib>=3.10" seaborn "scikit-learn>=1.4" threadpoolctl
-python -m jupyterlab Notebooks/Final/Group34_Clustering_Code.ipynb
+python -m jupyterlab Notebooks/Final/Group34_Clustering_Final.ipynb
 ```
 
 On Windows PowerShell, use `.venv\Scripts\Activate.ps1` for activation. Keep `Dataset/acdc_dataset.csv` in place and run all cells in order. The notebook reads the semicolon-separated file directly. The resulting `member_segments` table contains one row per retained ID, with `final_cluster` and `final_segment` for the six-cluster model and `cluster_k5` and `segment_k5` for comparison.
